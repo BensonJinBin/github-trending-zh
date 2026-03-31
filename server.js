@@ -75,7 +75,8 @@ app.use(express.static(join(__dirname, 'public')))
 app.get('/api/trending', async (req, res) => {
   const since = req.query.since || 'daily'
   const language = req.query.language || ''
-  const cacheKey = `${since}-${language}`
+  const languageEncoded = language ? encodeURIComponent(language) : ''
+  const cacheKey = `${since}-${languageEncoded || 'all'}`
 
   // 命中缓存
   const cached = cache.get(cacheKey)
@@ -84,7 +85,7 @@ app.get('/api/trending', async (req, res) => {
   }
 
   try {
-    const url = `https://github.com/trending/${language}?since=${since}`
+    const url = `https://github.com/trending/${languageEncoded}?since=${since}`
     const response = await fetch(url, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
